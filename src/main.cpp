@@ -142,6 +142,29 @@ void nonWpAuton(void)
   endRunTimer();
 }
 
+void nonWpDriverAuton(void)
+{
+  roller.set(true);
+  wait(0.3, sec);
+  setLiftTarget(150);
+  followPath(1, PathOpts().noStartTurn().maxAccel(2800).stallMs(500));
+  resetPositionFromWalls(false, true, true);
+  setLiftTarget(0);
+  wait(0.250, sec);
+  setClawState(false);
+  driveDistance(-300, 3000, 220, 2600);
+  setLiftTarget(0);
+  followPath(2, PathOpts().grabAt(105).grabLift(290));
+  followPath(3);
+  liftTo(0, 300);
+  setClawState(false);
+  driveDistance(-300, 4000, 220, 2600);
+  followPath(4, PathOpts().grabAt(115).grabLift(490));
+  followPath(5, PathOpts().maxAccel(700));
+  liftTo(0, 300);
+  endRunTimer();
+}
+
 static volatile bool secondaryWpAutonRunning = false;
 
 static int secondaryWpLiftTimerTask()
@@ -256,7 +279,10 @@ struct RumbleCue
 
 static int driverAutoTask()
 {
-  autonomous();
+  autoHasRun = true;
+  resetPoseToStart();
+  useNonWpPaths(true);
+  nonWpDriverAuton();
   driverAutoDone = true;
   return 0;
 }
