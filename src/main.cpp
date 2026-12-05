@@ -257,7 +257,7 @@ void autonomous(void)
   setLiftTarget(880);
   followPath(8,  PathOpts().maxAccel(1200));
   wait(0.8, sec);
-  liftTo(300, 700);
+  liftTo(0, 700);
   setClawState(false);
   followPath(6, PathOpts().maxAccel(2700).reverse().noStartTurn().endTol(200));
   setLiftTarget(0);
@@ -267,7 +267,7 @@ void autonomous(void)
   setLiftTarget(880);
   followPath(8,  PathOpts().maxAccel(1200));
   wait(0.8, sec);
-  liftTo(300, 700);
+  liftTo(0, 700);
   setClawState(false);
   followPath(6, PathOpts().maxAccel(2700).reverse().noStartTurn().endTol(200));
   setLiftTarget(0);
@@ -294,6 +294,11 @@ void autonomous(void)
   followPath(9);
   liftTo(0, 700);
   claw.set(false);
+  driveDistance(-300);
+  setLiftTarget(0);
+  followPath(11, PathOpts().grabAt(115).grabLift(600));
+  followPath(12);
+  setLiftTarget(0);
   endRunTimer();
 }
 
