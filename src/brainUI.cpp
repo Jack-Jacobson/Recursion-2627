@@ -4,7 +4,7 @@
 using namespace vex;
 
 int screen = 0;
-int currentAuton = 0;
+int currentAuton = 1; // 0 = AWP, 1 = Non-WP, 2 = Secondary WP
 
 int motorStatusTimer = 0;
 bool frontLeftStatus = frontLeftDrive.installed();
@@ -81,6 +81,8 @@ void drawAutonButton(int x, int y, int w, int h, std::string t, int autonNum, ve
                 Controller.Screen.print("Auton: AWP");
             } else if (currentAuton == 1) {
                 Controller.Screen.print("Auton: Non-WP");
+            } else {
+                Controller.Screen.print("Auton: Secondary WP");
             }
             
             wait(100, msec);
@@ -126,8 +128,9 @@ void brainUI(void) {
         Brain.Screen.setPenColor(white);
         Brain.Screen.setFont(prop30);
 
-        drawAutonButton(10, 10, 460, 70, "AWP", 0, white);
-        drawAutonButton(10, 90, 460, 70, "Non-WP", 1, white);
+        drawAutonButton(10, 5, 460, 60, "AWP", 0, white);
+        drawAutonButton(10, 70, 460, 60, "Non-WP", 1, white);
+        drawAutonButton(10, 135, 460, 60, "Secondary WP", 2, white);
 
         Brain.Screen.setFont(prop20);
         drawButton(405, 212, 60, 20, "Back", 0);

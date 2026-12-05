@@ -115,34 +115,75 @@ void scorePin(void)
 static volatile bool autoHasRun = false;
 static volatile bool driverAutoDone = false;
 
-// Non-WP auto (uses nwPaths).
+// Non-WP auto (uses nwPaths). Default.
 void nonWpAuton(void)
 {
-  startRunTimer();
   roller.set(true);
-  wait(0.3, sec);
-  setLiftTarget(130);
-  followPath(1, PathOpts().noStartTurn().maxAccel(1800).stallLastPts(6).stallMs(50));
+  wait(0.5, sec);
+  setLiftTarget(150);
+  driveDistance(-200, 800, 500, 2900);
+  followPath(1, PathOpts().noStartTurn().maxAccel(2800).stallMs(500));
+  resetPositionFromWalls(false, true, true);
   setLiftTarget(0);
-  wait(0.25, sec);
+  wait(0.250, sec);
   setClawState(false);
   driveDistance(-300, 3000, 220, 2600);
   setLiftTarget(0);
-  followPath(2, PathOpts().grabAt(110).grabLift(270));
+  followPath(2, PathOpts().grabAt(105).grabLift(290));
   followPath(3);
   liftTo(0, 700);
   setClawState(false);
   driveDistance(-300, 4000, 220, 2600);
-  followPath(4, PathOpts().grabAt(140).grabLift(470));
-  followPath(5, PathOpts().maxAccel(900));
+  followPath(4, PathOpts().grabAt(115).grabLift(490));
+  followPath(5, PathOpts().maxAccel(700));
   liftTo(0, 700);
-  setClawState(false);
   driveDistance(-550, 4000, 220, 2600);
   turnToHeading(180);
   endRunTimer();
 }
 
-// AWP auto (uses paths). Default.
+static volatile bool secondaryWpAutonRunning = false;
+
+static int secondaryWpLiftTimerTask()
+{
+  vex::timer timer;
+  while (secondaryWpAutonRunning && timer.time(msec) < 14500) {
+    wait(10, msec);
+  }
+  if (secondaryWpAutonRunning) {
+    setLiftTarget(0);
+  }
+  return 0;
+}
+
+// Secondary WP auto (uses the nwPaths route as a placeholder).
+void secondaryWpAuton(void)
+{
+  startRunTimer();
+  secondaryWpAutonRunning = true;
+  vex::thread liftTimerThread(secondaryWpLiftTimerTask);
+  roller.set(true);
+  wait(0.5, sec);
+  setLiftTarget(150);
+  driveDistance(-200, 800, 500, 2900);
+  followPath(1, PathOpts().noStartTurn().maxAccel(2800).stallMs(500));
+  resetPositionFromWalls(false, true, true);
+  setLiftTarget(0);
+  wait(0.250, sec);
+  setClawState(false);
+  driveDistance(-300, 3000, 220, 2600);
+  setLiftTarget(0);
+  followPath(2, PathOpts().grabAt(105).grabLift(290));
+  followPath(3);
+  liftTo(0, 700);
+  setClawState(false);
+  driveDistance(-300, 4000, 220, 2600);
+  followPath(4, PathOpts().grabAt(115).grabLift(490));
+  followPath(6, PathOpts().maxAccel(700));
+  endRunTimer();
+}
+
+// AWP auto (uses paths).
 void awpAuton(void)
 {
   startRunTimer();
@@ -155,8 +196,9 @@ void awpAuton(void)
   setClawState(false);
   driveDistance(-300, 3000, 220, 2600);
   setLiftTarget(122);
-  followPath(2, PathOpts().startTurnTol(5).startTurnAccel(30).grabAt(110).grabLift(270).endVel(500));
+  followPath(2, PathOpts().startTurnTol(5).startTurnAccel(30).grabAt(100).endVel(500));
   addFlag(path3[path3Length / 2], []() { setLiftTarget(190); });
+  setLiftTarget(270);
   followPath(3, PathOpts().noStartTurn());
   setLiftTarget(0);
   wait(0.25, sec);
@@ -183,19 +225,26 @@ void autonomous(void)
 {
   autoHasRun = true;
   resetPoseToStart();
-  if (currentAuton == 1) {
+  if (currentAuton == 0) {
+    useNonWpPaths(false);
+    awpAuton();
+  } else if (currentAuton == 1) {
+    useNonWpPaths(true);
     nonWpAuton();
   } else {
-    awpAuton();
+    useNonWpPaths(true);
+    secondaryWpAuton();
   }
 }
 
 constexpr double driverPeriodSec = 105.0;
 
-// Auto claw trigger distance (mm) while R1 is held.
 double autoClawMm = 45.0;
 constexpr double autoClawHeadwayS = 0.06;
 constexpr double autoClawMaxMm = 130.0;
+
+bool liftOnClaw = true;
+double liftOnClawMm = 65.0;
 
 
 struct RumbleCue
@@ -293,6 +342,14 @@ void usercontrol(void) {
       }
     }
     prevY = curY;
+
+    static bool prevClawClosed = isClawClosed();
+    bool curClawClosed = isClawClosed();
+    if (liftOnClaw && curClawClosed && !prevClawClosed) {
+      setLiftControl(true);
+      setLiftTarget(liftOnClawMm);
+    }
+    prevClawClosed = curClawClosed;
 
     wait(20, msec); 
   

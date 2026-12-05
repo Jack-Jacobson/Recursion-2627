@@ -36,6 +36,8 @@ extern Point nwPath4[];
 extern const int nwPath4Length;
 extern Point nwPath5[];
 extern const int nwPath5Length;
+extern Point nwPath6[];
+extern const int nwPath6Length;
 
 extern const PathRef nwPaths[];
 extern const int nwPathCount;

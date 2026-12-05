@@ -18,8 +18,9 @@ struct WallSensor {
 WallSensor sensors[] = {
     { &leftWallDist,  leftDistFwdMm,  leftDistLeftMm,  M_PI / 2.0 },
     { &frontWallDist, frontDistFwdMm, frontDistLeftMm, 0.0 },
+    { &rightWallDist, rightDistFwdMm, rightDistLeftMm, -M_PI / 2.0 },
 };
-constexpr int sensorCount = 2;
+constexpr int sensorCount = 3;
 
 struct Walls { double xMin, xMax, yMin, yMax; };
 
@@ -93,10 +94,10 @@ double median(double* v, int n) {
 
 }  // namespace
 
-bool resetPositionFromWalls(bool useLeft, bool useFront, int samples) {
+bool resetPositionFromWalls(bool useLeft, bool useFront, bool useRight, int samples) {
     if (samples < 1) samples = 1;
     if (samples > maxWallSamples) samples = maxWallSamples;
-    bool use[sensorCount] = { useLeft, useFront };
+    bool use[sensorCount] = { useLeft, useFront, useRight };
 
     double axisSum[2] = {0.0, 0.0};
     int    axisCnt[2] = {0, 0};
@@ -148,7 +149,7 @@ bool resetPositionFromWalls(bool useLeft, bool useFront, int samples) {
 }
 
 void wallCalibrationMode() {
-    const char* names[sensorCount] = { "left ", "front" };
+    const char* names[sensorCount] = { "left ", "front", "right" };
     while (true) {
         Pose p = getPose();
         Brain.Screen.clearScreen();

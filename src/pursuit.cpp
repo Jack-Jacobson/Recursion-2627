@@ -861,15 +861,20 @@ void driveDistance(double distMm, double maxVel, double stallMs, double maxAccel
     stopDrive();
 }
 
+static bool nonWpPathSet = false;
+void useNonWpPaths(bool nonWp) { nonWpPathSet = nonWp; }
+
 void followPath(int pathNumber, const PathOpts& opts) {
-    if (pathNumber < 1 || pathNumber > pathCount) {
+    const PathRef* set = nonWpPathSet ? nwPaths : paths;
+    const int count    = nonWpPathSet ? nwPathCount : pathCount;
+    if (pathNumber < 1 || pathNumber > count) {
         if (debugTelemetry) {
-            printf("followPath(%d): no such path (have 1-%d)\n", pathNumber, pathCount);
+            printf("followPath(%d): no such path (have 1-%d)\n", pathNumber, count);
             fflush(stdout);
         }
         return;
     }
-    const PathRef& p = paths[pathNumber - 1];
+    const PathRef& p = set[pathNumber - 1];
     followPath(p.pts, p.len, opts);
 }
 

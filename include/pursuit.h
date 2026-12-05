@@ -247,5 +247,6 @@ struct PathOpts {
     PathOpts& noStartTurn()          { startTurn_ = false; return *this; }
 };
 
+void useNonWpPaths(bool nonWp);   // selects which set followPath(int) reads (default: paths)
 void followPath(int pathNumber, const PathOpts& opts = PathOpts());            // 1-based
 void followPath(const Point* pts, int len, const PathOpts& opts = PathOpts());
