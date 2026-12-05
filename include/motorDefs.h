@@ -21,4 +21,5 @@ extern vex::digital_out leftToggler;
 extern vex::distance clawDist;
 extern vex::distance leftWallDist;
 extern vex::distance frontWallDist;
+extern vex::distance rightWallDist;
 

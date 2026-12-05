@@ -21,6 +21,7 @@ vex::distance clawDist(vex::PORT17);
 
 vex::distance leftWallDist(vex::PORT12);
 vex::distance frontWallDist(vex::PORT13);
+vex::distance rightWallDist(vex::PORT14);
 
 
 vex::digital_out claw = vex::digital_out(Brain.ThreeWirePort.A);
